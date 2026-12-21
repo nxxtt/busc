@@ -1,9 +1,14 @@
+from __future__ import annotations
+
 import importlib
 import importlib.metadata
 from collections.abc import Sequence
+from typing import TYPE_CHECKING
 
-from busc.engines.base import SearchEngine
 from busc.models import EngineKind, UsageError
+
+if TYPE_CHECKING:
+    from busc.engines.base import SearchEngine
 
 _REGISTRY: dict[str, type[SearchEngine]] = {}
 _loaded: bool = False
@@ -20,6 +25,8 @@ def load_plugins() -> tuple[str, ...]:
     if _loaded:
         return _plugin_warnings
     importlib.import_module("busc.engines")
+    from busc.engines.base import SearchEngine
+
     warnings: list[str] = []
     for ep in importlib.metadata.entry_points(group="busc.engines"):
         try:
