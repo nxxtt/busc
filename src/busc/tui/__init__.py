@@ -1,2 +1,3 @@
-def run_tui() -> None:
-    raise NotImplementedError("TUI chega na Task 13")
+from busc.tui.app import run_tui
+
+__all__ = ["run_tui"]

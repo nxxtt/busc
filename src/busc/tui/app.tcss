@@ -1,0 +1,8 @@
+#bar { height: auto; }
+#query { width: 1fr; }
+#options { height: auto; max-height: 10; }
+#mode-box { width: auto; margin-right: 2; }
+#engines-box { width: 1fr; height: auto; }
+.rotulo { text-style: bold; }
+#results { height: 1fr; }
+#detail { height: auto; max-height: 6; }
