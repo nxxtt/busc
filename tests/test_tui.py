@@ -1,7 +1,7 @@
 import asyncio
 
 import pytest
-from textual.widgets import Checkbox, DataTable, Input, RadioSet, Static
+from textual.widgets import Checkbox, DataTable, Input, RadioButton, RadioSet, Static
 
 from busc import registry
 from busc.engines.base import SearchEngine
@@ -125,6 +125,24 @@ async def test_modos_e_motores_visiveis_sem_sobreposicao(fakes):
                 assert (
                     widget.region.y + widget.region.height <= status.region.y
                 )
+
+
+async def test_clique_no_modo_marca_so_um(fakes):
+    fakes["alpha"] = engine("alpha")
+    async with Session(browser=FakeBrowser()) as session:
+        app = BuscApp(session)
+        async with app.run_test(size=(100, 30)) as pilot:
+            await pilot.pause()
+            mode_set = app.query_one("#mode", RadioSet)
+            broad = app.query_one("#mode-broad", RadioButton)
+            strict = app.query_one("#mode-strict", RadioButton)
+            assert broad.value is True and strict.value is False
+            await pilot.click("#mode-strict")
+            await pilot.pause()
+            assert strict.value is True and broad.value is False
+            assert [
+                b.id for b in mode_set.query(RadioButton) if b.value
+            ] == ["mode-strict"]
 
 
 async def test_setas_mudam_modo_e_busca_usa_modo_escolhido(fakes):

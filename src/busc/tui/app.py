@@ -72,11 +72,13 @@ def _status_label(status: EngineStatus) -> str:
 class _ModeRadioSet(RadioSet):
     def action_next_button(self) -> None:
         super().action_next_button()
-        self.action_toggle_button()
+        if self._pressed_button is not None:
+            self.action_toggle_button()
 
     def action_previous_button(self) -> None:
         super().action_previous_button()
-        self.action_toggle_button()
+        if self._pressed_button is not None:
+            self.action_toggle_button()
 
 
 class BuscApp(App[None]):
