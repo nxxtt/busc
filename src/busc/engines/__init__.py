@@ -1,3 +1,3 @@
-from busc.engines import bing
+from busc.engines import bing, google, lens
 
-__all__ = ["bing"]
+__all__ = ["bing", "google", "lens"]
