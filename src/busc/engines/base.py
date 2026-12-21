@@ -1,17 +1,20 @@
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, ClassVar
+from typing import TYPE_CHECKING, ClassVar
 
 import httpx
 
 from busc.models import EngineKind, SearchResult
 
+if TYPE_CHECKING:
+    from busc.browser import BrowserManager
+
 
 @dataclass
 class EngineContext:
     http: httpx.AsyncClient
-    browser: Any
+    browser: "BrowserManager"
 
 
 class SearchEngine(ABC):

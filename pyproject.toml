@@ -33,4 +33,4 @@ markers = ["live: acessa a rede real; rode com -m live"]
 
 [tool.basedpyright]
 typeCheckingMode = "standard"
-include = ["src"]
+include = ["src", "tools"]
