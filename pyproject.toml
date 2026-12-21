@@ -1,17 +1,36 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
 [project]
 name = "busc"
 version = "0.1.0"
-description = "Add your description here"
-readme = "README.md"
-authors = [
-    { name = "Osvaldo", email = "osvaldo.kuhn.dantas@gmail.com" }
+description = "Buscador de conteúdo com CLI e TUI"
+requires-python = ">=3.15"
+dependencies = [
+    "httpx>=0.27",
+    "textual>=1.0",
+    "beautifulsoup4>=4.12",
+    "rapidfuzz>=3.9",
+    "playwright>=1.49",
 ]
-requires-python = ">=3.14"
-dependencies = []
+
+[dependency-groups]
+dev = ["pytest>=8", "pytest-asyncio>=0.24", "respx>=0.21", "basedpyright>=1.20"]
 
 [project.scripts]
-busc = "busc:main"
+busc = "busc.cli:entry"
 
-[build-system]
-requires = ["uv_build>=0.14.0,<0.15.0"]
-build-backend = "uv_build"
+[tool.hatch.build.targets.wheel]
+packages = ["src/busc"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-m \"not live\""
+markers = ["live: acessa a rede real; rode com -m live"]
+
+[tool.basedpyright]
+typeCheckingMode = "standard"
+include = ["src"]
