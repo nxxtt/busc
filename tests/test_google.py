@@ -51,6 +51,18 @@ def test_parse_bloqueio_vazio_e_desconhecido():
         parse_google_dom("<html><body>shell</body></html>", 10)
 
 
+def test_parse_layout_mudado_nao_devolve_lista_vazia():
+    with pytest.raises(EngineParseError, match="Google"):
+        parse_google_dom(
+            '<a class="zReHs" href="https://example.com"><span>sem titulo</span></a>',
+            10,
+        )
+    with pytest.raises(EngineParseError, match="Google"):
+        parse_google_dom(
+            '<a class="zReHs" href="javascript:alert(1)"><h3>Titulo</h3></a>', 10
+        )
+
+
 async def test_finalize_resolve_so_goto_e_descarta_falhas(monkeypatch):
     chamadas = []
 

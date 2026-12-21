@@ -38,6 +38,14 @@ def test_parse_bloqueio_e_desconhecido():
         parse_ddg("<html><body>nada</body></html>", 10)
 
 
+def test_parse_ancoras_sem_link_util_nao_devolvem_lista_vazia():
+    with pytest.raises(EngineParseError):
+        parse_ddg(
+            '<html><body><a class="result__a" href="javascript:alert(1)">X</a></body></html>',
+            10,
+        )
+
+
 class FakeScope:
     def __init__(self, browser):
         self.browser = browser

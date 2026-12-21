@@ -15,15 +15,6 @@ DDG_WAIT = "a.result__a"
 def parse_ddg(html: str, limit: int) -> list[SearchResult]:
     soup = BeautifulSoup(html, "html.parser")
     anchors = soup.select("a.result__a")
-    if not anchors:
-        low = html.lower()
-        if (
-            "anomaly-modal" in low
-            or "bots use duckduckgo too" in low
-            or "anomalydetectionblock" in low
-        ):
-            raise EngineBlocked("DuckDuckGo exibiu página anti-bot")
-        raise EngineParseError("não consegui interpretar a página do DuckDuckGo")
     results: list[SearchResult] = []
     for a in anchors:
         if len(results) >= limit:
@@ -45,6 +36,15 @@ def parse_ddg(html: str, limit: int) -> list[SearchResult]:
         )
         snippet = s.get_text(" ", strip=True) if s else ""
         results.append(SearchResult(url=url, title=title, snippet=snippet))
+    if not results:
+        low = html.lower()
+        if (
+            "anomaly-modal" in low
+            or "bots use duckduckgo too" in low
+            or "anomalydetectionblock" in low
+        ):
+            raise EngineBlocked("DuckDuckGo exibiu página anti-bot")
+        raise EngineParseError("não consegui interpretar a página do DuckDuckGo")
     return results
 
 

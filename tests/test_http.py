@@ -32,6 +32,9 @@ def fake_gai(*ips):
     ("http://169.254.169.254/latest", False),
     ("http://[::1]/", False),
     ("http://[fc00::1]/", False),
+    ("http://224.0.0.1/", False),
+    ("http://239.255.255.250/", False),
+    ("http://[ff02::1]/", False),
     ("http://localhost:8080/", False),
     ("ftp://93.184.216.34/", False),
     ("file:///etc/passwd", False),
@@ -44,6 +47,8 @@ async def test_is_public_url_resolve_hostname(monkeypatch):
     monkeypatch.setattr(socket, "getaddrinfo", fake_gai("93.184.216.34"))
     assert await http.is_public_url("https://example.com/") is True
     monkeypatch.setattr(socket, "getaddrinfo", fake_gai("93.184.216.34", "10.0.0.5"))
+    assert await http.is_public_url("https://example.com/") is False
+    monkeypatch.setattr(socket, "getaddrinfo", fake_gai("224.0.0.1"))
     assert await http.is_public_url("https://example.com/") is False
 
     def boom(*a, **k):

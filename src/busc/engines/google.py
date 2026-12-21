@@ -27,14 +27,6 @@ def parse_google_dom(
 ) -> list[SearchResult]:
     soup = BeautifulSoup(html, "html.parser")
     anchors = soup.select("a.zReHs[href]")
-    if not anchors:
-        if re.search(r"captcha|unusual traffic|before you continue", html, re.I):
-            raise EngineBlocked(
-                f"{source} pediu verificação (CAPTCHA) ou consentimento"
-            )
-        if re.search(r"did not match any documents|no visual matches|didn't find any", html, re.I):
-            return []
-        raise EngineParseError(f"não consegui interpretar a página do {source}")
     results: list[SearchResult] = []
     for a in anchors:
         if len(results) >= limit:
@@ -56,6 +48,14 @@ def parse_google_dom(
         s = card.select_one("div.VwiC3b") if card else None
         snippet = s.get_text(" ", strip=True) if s else ""
         results.append(SearchResult(url=url, title=title, snippet=snippet))
+    if not results:
+        if re.search(r"captcha|unusual traffic|before you continue", html, re.I):
+            raise EngineBlocked(
+                f"{source} pediu verificação (CAPTCHA) ou consentimento"
+            )
+        if re.search(r"did not match any documents|no visual matches|didn't find any", html, re.I):
+            return []
+        raise EngineParseError(f"não consegui interpretar a página do {source}")
     return results
 
 

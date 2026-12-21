@@ -52,8 +52,7 @@ def parse_bing(html: str, limit: int) -> list[SearchResult]:
             raise EngineBlocked("Bing pediu verificação (CAPTCHA)")
         if "b_no" in html or "There are no results" in html:
             return []
-        if not blocks:
-            raise EngineParseError("não consegui interpretar a página do Bing")
+        raise EngineParseError("não consegui interpretar a página do Bing")
     return results
 
 

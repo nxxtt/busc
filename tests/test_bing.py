@@ -53,6 +53,18 @@ def test_parse_bloqueio_vazio_e_desconhecido():
         parse_bing("<html><body>nada</body></html>", 10)
 
 
+def test_parse_layout_mudado_nao_devolve_lista_vazia():
+    with pytest.raises(EngineParseError):
+        parse_bing(
+            '<ol id="b_results"><li class="b_algo"><div>novo</div></li></ol>', 10
+        )
+    with pytest.raises(EngineParseError):
+        parse_bing(
+            '<ol><li class="b_algo"><h2><a href="https://www.bing.com/ck/a?u=a1%%%">x</a></h2></li></ol>',
+            10,
+        )
+
+
 @respx.mock
 async def test_engine_usa_consulta_moldada_e_limite():
     html = FIXTURE.read_text(encoding="utf-8", errors="ignore")

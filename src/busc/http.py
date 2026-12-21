@@ -48,7 +48,7 @@ async def is_public_url(url: str) -> bool:
     except ValueError:
         pass
     else:
-        return ip.is_global
+        return ip.is_global and not ip.is_multicast
     try:
         addrs = await asyncio.to_thread(
             socket.getaddrinfo, host, port, type=socket.SOCK_STREAM
@@ -63,7 +63,7 @@ async def is_public_url(url: str) -> bool:
             ip = ipaddress.ip_address(raw)
         except ValueError:
             return False
-        if not ip.is_global:
+        if not ip.is_global or ip.is_multicast:
             return False
     return True
 
