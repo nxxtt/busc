@@ -52,10 +52,11 @@ Em pipe (saída não interativa) a CLI imprime só as URLs, uma por linha. Com `
 
 Execute `busc` sem argumentos. O campo de consulta aceita uma frase, palavras-chave ou o caminho de uma imagem (inclusive `file://`). Um caminho inexistente com extensão de imagem já ativa o modo imagem e mostra "não encontrado" ao pesquisar.
 
-Os modos e motores podem ser selecionados na tela; no modo imagem, os motores de texto são ocultados e o modo fica desabilitado. Os resultados aparecem conforme cada motor termina e são reordenados ao final.
+Os modos e motores podem ser selecionados na tela; no modo imagem, os motores de texto são ocultados e o modo fica desabilitado. Para trocar o modo, clique nele ou foque os modos com `Tab` e use as setas (`↑`/`↓` ou `←`/`→`). Os resultados aparecem conforme cada motor termina e são reordenados ao final.
 
 Teclas:
 
+- `Tab`: percorre consulta, modos, motores e resultados; com os modos focados, as setas trocam o modo selecionado;
 - `Enter`: busca; com a tabela de resultados focada, abre a URL selecionada;
 - `Esc`: cancela a busca de verdade (fechando páginas e contexto; os resultados parciais continuam visíveis);
 - `c`: copia a URL selecionada;

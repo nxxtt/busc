@@ -69,6 +69,16 @@ def _status_label(status: EngineStatus) -> str:
             return "cancelado"
 
 
+class _ModeRadioSet(RadioSet):
+    def action_next_button(self) -> None:
+        super().action_next_button()
+        self.action_toggle_button()
+
+    def action_previous_button(self) -> None:
+        super().action_previous_button()
+        self.action_toggle_button()
+
+
 class BuscApp(App[None]):
     CSS_PATH = "app.tcss"
     BINDINGS = [
@@ -96,7 +106,7 @@ class BuscApp(App[None]):
             yield Button("Buscar", id="search")
         with Horizontal(id="options"):
             with Vertical(id="mode-box"):
-                with RadioSet(id="mode"):
+                with _ModeRadioSet(id="mode"):
                     for mode in SearchMode:
                         yield RadioButton(
                             mode.value.upper(),

@@ -5,7 +5,7 @@ from textual.widgets import Checkbox, DataTable, Input, RadioSet, Static
 
 from busc import registry
 from busc.engines.base import SearchEngine
-from busc.models import EngineBlocked, EngineKind, SearchResult
+from busc.models import EngineBlocked, EngineKind, SearchMode, SearchResult
 from busc.runtime import Session
 from busc.tui import app as tui_app
 from busc.tui.app import BuscApp
@@ -103,6 +103,58 @@ async def test_busca_mostra_tabela_status_e_detalhe(fakes):
             assert "Alpha um" in texto(app, "#detail") and "trecho alpha" in texto(
                 app, "#detail"
             )
+
+
+async def test_modos_e_motores_visiveis_sem_sobreposicao(fakes):
+    fakes["alpha"] = engine("alpha")
+    fakes["beta"] = engine("beta")
+    fakes["gamma"] = engine("gamma")
+    fakes["pict"] = engine("pict", EngineKind.IMAGE)
+    async with Session(browser=FakeBrowser()) as session:
+        app = BuscApp(session)
+        async with app.run_test(size=(100, 30)) as pilot:
+            await pilot.pause()
+            mode_box = app.query_one("#mode-box")
+            engines_box = app.query_one("#engines-box")
+            assert mode_box.region.x + mode_box.region.width <= engines_box.region.x
+            assert engines_box.region.x + engines_box.region.width <= 100
+            assert engines_box.region.width >= 30
+            status = app.query_one("#status")
+            for selector in ("#mode-word", "#engine-gamma"):
+                widget = app.query_one(selector)
+                assert (
+                    widget.region.y + widget.region.height <= status.region.y
+                )
+
+
+async def test_setas_mudam_modo_e_busca_usa_modo_escolhido(fakes):
+    alpha = engine(
+        "alpha",
+        results=[
+            SearchResult(url="https://a.com/", title="Busca reversa", snippet="")
+        ],
+    )
+    fakes["alpha"] = alpha
+    async with Session(browser=FakeBrowser()) as session:
+        app = BuscApp(session)
+        async with app.run_test(size=(120, 40)) as pilot:
+            app.query_one("#mode", RadioSet).focus()
+            await pilot.press("down")
+            await pilot.pause()
+            assert app._selected_mode() is SearchMode.STRICT
+            assert "STRICT" in texto(app, "#mode-help")
+            await pilot.press("down")
+            await pilot.pause()
+            assert app._selected_mode() is SearchMode.FUZZY
+            await pilot.press("up")
+            await pilot.pause()
+            assert app._selected_mode() is SearchMode.STRICT
+            inp = app.query_one("#query", Input)
+            inp.value = "busca reversa"
+            inp.focus()
+            await pilot.press("enter")
+            await settle(pilot)
+            assert alpha.calls == [('"busca reversa"', None, 10)]
 
 
 async def test_motor_bloqueado_aparece_no_status(fakes):
