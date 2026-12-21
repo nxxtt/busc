@@ -61,19 +61,19 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "beautifulsoup4", specifier = ">=4.12" },
-    { name = "httpx", specifier = ">=0.27" },
-    { name = "playwright", specifier = ">=1.49" },
-    { name = "rapidfuzz", specifier = ">=3.9" },
-    { name = "textual", specifier = ">=1.0" },
+    { name = "beautifulsoup4", specifier = ">=4.15.0" },
+    { name = "httpx", specifier = ">=0.29.0" },
+    { name = "playwright", specifier = ">=1.66.1" },
+    { name = "rapidfuzz", specifier = ">=4.0.1" },
+    { name = "textual", specifier = ">=8.2.8" },
 ]
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "basedpyright", specifier = ">=1.20" },
-    { name = "pytest", specifier = ">=8" },
-    { name = "pytest-asyncio", specifier = ">=0.24" },
-    { name = "respx", specifier = ">=0.21" },
+    { name = "basedpyright", specifier = ">=1.40.2" },
+    { name = "pytest", specifier = ">=9.2.0" },
+    { name = "pytest-asyncio", specifier = ">=1.5.0" },
+    { name = "respx", specifier = ">=0.23.1" },
 ]
 
 [[package]]
