@@ -6,7 +6,7 @@
 
 **Architecture:** Motores só sabem buscar uma consulta e devolver `SearchResult(url, title, snippet)`; não conhecem modos. O núcleo (modos, agregação, dedupe, ordenação) é compartilhado por CLI e TUI. Bing usa `httpx`; Google, DuckDuckGo e Lens usam Playwright reaproveitando Edge/Chrome instalado, com fallback para Chromium. Motores são registrados por decorador e descobertos por entry point `busc.engines`.
 
-**Tech Stack:** Python ≥ 3.11, `uv` (ambiente, dependências e execução), `basedpyright` (checagem de tipos), `httpx` (async), `textual`, `playwright`, `beautifulsoup4`, `rapidfuzz`, `argparse` (stdlib), dataclasses, hatchling (build backend), pytest + pytest-asyncio + respx.
+**Tech Stack:** Python 3.15 (`.python-version` = `3.15`, `requires-python = ">=3.15"`), `uv` (ambiente, dependências e execução), `basedpyright` (checagem de tipos), `httpx` (async), `textual`, `playwright`, `beautifulsoup4`, `rapidfuzz`, `argparse` (stdlib), dataclasses, hatchling (build backend), pytest + pytest-asyncio + respx.
 
 **Spec:** não há arquivo de spec; as decisões aprovadas na conversa de 2026-12-21 estão fixadas abaixo. Em conflito, valem estas decisões.
 
@@ -31,7 +31,7 @@
 
 ## Global Constraints
 
-- Python ≥ 3.11; funciona em Windows e Linux (sem chamadas POSIX; `pathlib`; `webbrowser`). Gerenciamento de ambiente, dependências e execução com **uv**: `uv sync` cria/atualiza `.venv` e instala o projeto + grupo `dev`; todos os comandos abaixo usam `uv run <cmd>` (PowerShell ou bash, sem ativar venv). `uv.lock` é versionado (não vai para o `.gitignore`). Dependências de desenvolvimento ficam em `[dependency-groups] dev` (PEP 735), não em `optional-dependencies`.
+- Python 3.15 (alvo do projeto; `.python-version` com `3.15` e `requires-python = ">=3.15"`); funciona em Windows e Linux (sem chamadas POSIX; `pathlib`; `webbrowser`). Gerenciamento de ambiente, dependências e execução com **uv**: `uv sync` usa o Python 3.15 já instalado na máquina (ou baixa com `uv python install 3.15` se faltar em outra máquina), cria/atualiza `.venv` com ele e instala o projeto + grupo `dev`; todos os comandos abaixo usam `uv run <cmd>` (PowerShell ou bash, sem ativar venv). `uv.lock` é versionado (não vai para o `.gitignore`). Dependências de desenvolvimento ficam em `[dependency-groups] dev` (PEP 735), não em `optional-dependencies`.
 - Checagem de tipos com **basedpyright** configurado em `[tool.basedpyright]` no `pyproject.toml`: `typeCheckingMode = "standard"`, `include = ["src"]` (e `"tools"` a partir da Task 8, quando o diretório existe; testes ficam fora por usarem fakes duck-typed). Toda task termina com `uv run basedpyright` sem erros antes do commit; código de produção tipado (assinaturas completas, sem `Any` desnecessário).
 - I/O de rede e navegador 100% assíncrono em produção; nada de `requests` nem `time.sleep`.
 - Motores não conhecem modos: `SearchEngine.search(query: str | None, *, image: Path | None = None, limit: int = 10) -> list[SearchResult]`.
@@ -53,7 +53,7 @@
 ## Estrutura de arquivos
 
 ```
-pyproject.toml  .gitignore  README.md
+pyproject.toml  .python-version  .gitignore  README.md
 tools/capture_fixtures.py        # captura fixtures reais (não faz parte do pacote)
 src/busc/__init__.py             # __version__
 src/busc/__main__.py             # chama cli.entry()
@@ -78,18 +78,19 @@ tests/test_live.py
 ### Task 1: Scaffold do projeto
 
 **Files:**
-- Create: `pyproject.toml`, `.gitignore`, `src/busc/__init__.py`, `tests/test_package.py` (`src/busc/__main__.py` fica para a Task 12, junto com `cli.py`)
+- Create: `pyproject.toml`, `.python-version`, `.gitignore`, `src/busc/__init__.py`, `tests/test_package.py` (`src/busc/__main__.py` fica para a Task 12, junto com `cli.py`)
 - Test: `tests/test_package.py`
 
 **Interfaces:**
-- Produces: pacote instalável `busc`, `busc.__version__ == "0.1.0"`, entry point `busc = busc.cli:entry` (existirá na Task 12), `pytest` com `asyncio_mode="auto"` e marcador `live` excluído por padrão; `uv sync` funcional com `uv.lock`; `basedpyright` configurado (`typeCheckingMode = "standard"`, `include = ["src"]`) e passando.
+- Produces: pacote instalável `busc`, `busc.__version__ == "0.1.0"`, Python fixado em 3.15 (`.python-version` + `requires-python = ">=3.15"`), entry point `busc = busc.cli:entry` (existirá na Task 12), `pytest` com `asyncio_mode="auto"` e marcador `live` excluído por padrão; `uv sync` funcional com `uv.lock`; `basedpyright` configurado (`typeCheckingMode = "standard"`, `include = ["src"]`) e passando.
 
 - [ ] **Step 1: Iniciar repositório e `.gitignore`**
 
 ```powershell
 git init
 ```
-`.gitignore`: `.venv/`, `__pycache__/`, `*.egg-info/`, `.pytest_cache/`, `.ruff_cache/`, `*.pyc`. Não ignorar `uv.lock` (é commitado no Step 5).
+`.python-version`: `3.15` (fixa o interpretador que o `uv` usa no projeto).
+`.gitignore`: `.venv/`, `__pycache__/`, `*.egg-info/`, `.pytest_cache/`, `.ruff_cache/`, `*.pyc`. Não ignorar `uv.lock` nem `.python-version` (ambos commitados no Step 5).
 
 - [ ] **Step 2: Criar `pyproject.toml`**
 
@@ -102,7 +103,7 @@ build-backend = "hatchling.build"
 name = "busc"
 version = "0.1.0"
 description = "Buscador de conteúdo com CLI e TUI"
-requires-python = ">=3.11"
+requires-python = ">=3.15"
 dependencies = [
     "httpx>=0.27",
     "textual>=1.0",
@@ -146,10 +147,10 @@ def test_version():
 
 - [ ] **Step 4: Sincronizar com uv, rodar testes e basedpyright**
 
-Pré-requisito: `uv` instalado (https://docs.astral.sh/uv/getting-started/installation/). Se não houver Python ≥ 3.11 na máquina, rode `uv python install 3.12` antes.
+Pré-requisito: `uv` instalado (https://docs.astral.sh/uv/getting-started/installation/). O projeto usa Python 3.15, que já está instalado na máquina; o `uv` escolhe o interpretador pelo `.python-version` (se não achar, `uv python install 3.15`).
 
-Run: `uv sync; uv run pytest -q; uv run basedpyright`
-Expected: `uv sync` cria `.venv/` e `uv.lock` (versionar); `1 passed`; `basedpyright` termina com `0 errors`.
+Run: `uv sync; uv run python --version; uv run pytest -q; uv run basedpyright`
+Expected: `uv sync` cria `.venv/` com Python 3.15.x e gera `uv.lock` (versionar); `uv run python --version` mostra `Python 3.15.`; `1 passed`; `basedpyright` termina com `0 errors`. Se alguma dependência não instalar/suportar 3.15, pare e reporte antes de seguir.
 
 - [ ] **Step 5: Commit**
 
@@ -1957,7 +1958,7 @@ async def test_busca_real_imagem(tmp_path):
 - [ ] **Step 2: Escrever `README.md` (em português) com estas seções**
 
 1. **busc** — uma frase: busca texto ou imagem local em Bing, Google, DuckDuckGo e Google Lens, em paralelo, com filtro por modo, deduplicação e saída única; CLI e TUI.
-2. **Instalação** — Python ≥ 3.11 e `uv` (https://docs.astral.sh/uv/getting-started/installation/); `uv sync` cria `.venv/` e instala o projeto + dependências de desenvolvimento (inclui `basedpyright`); execute com `uv run busc ...` ou `uv run pytest`; navegador: usa Edge/Chrome já instalado via Playwright; se não houver, `uv run playwright install chromium`.
+2. **Instalação** — `uv` (https://docs.astral.sh/uv/getting-started/installation/) e Python 3.15 (fixado em `.python-version`; o `uv` usa o 3.15 instalado ou baixa com `uv python install 3.15`); `uv sync` cria `.venv/` com Python 3.15 e instala o projeto + dependências de desenvolvimento (inclui `basedpyright`); execute com `uv run busc ...` ou `uv run pytest`; navegador: usa Edge/Chrome já instalado via Playwright; se não houver, `uv run playwright install chromium`.
 3. **CLI** — exemplos: `busc "python asyncio"`; `busc "busca reversa" --mode strict --engines bing,google --limit 5`; `busc "busca reversa" --json`; `busc --image foto.png`; `busc --list-engines`. Tabela de opções (`--image`, `--mode`, `--engines`, `--limit`, `--fuzzy-threshold`, `--timeout`, `--json`, `--list-engines`). Códigos de saída: `0` sucesso (ao menos um motor respondeu), `1` nenhum motor respondeu, `2` erro de uso/entrada, `130` interrompido. Saída em pipe: só URLs; `--json`: campos `url, title, snippet, engines, score`. Sem argumentos em terminal: abre a TUI.
 4. **TUI** — `busc`; campo único aceita frase, palavra-chave ou caminho de imagem (inclusive `file://`; caminho inexistente com extensão de imagem ativa o modo imagem e mostra "não encontrado" ao pesquisar); modos e motores selecionáveis; resultados aparecem conforme cada motor termina e são reordenados no fim; teclas: Enter busca (ou abre a URL com a tabela focada), Esc cancela de verdade (fechando páginas e contexto; parciais ficam), `c` copia a URL, `q` sai.
 5. **Modos** — tabela com as 5 linhas de "Decisões fixadas" (consulta enviada × filtro local × pontuação); nota: modos não se aplicam a imagem.
@@ -2014,5 +2015,6 @@ git add README.md tests/test_live.py; git commit -m "docs: README e testes live"
 - **Ajustes do usuário incorporados:** (1) STRICT remove só o par externo de aspas no filtro local (`strip_outer_quotes`, idempotente em `shape_query`, aspas internas literais); (2) detecção de imagem unificada em `_as_image_path` (arquivo existente, `file://`, caminho inexistente ou nome solto com sufixo de imagem) usada por `looks_like_image` e `detect_query`; (3) upload do Lens com `follow_redirects=False` e validação manual de cada salto HTTPS/host antes de requisitar; (4) `BrowserManager.search()`/`BrowserSession` com um contexto Playwright por busca de motor, compartilhado pelas páginas dela e fechado no `with`.
 - **Contratos conferidos:** `SearchEngine.search`, `SearchRun(request, engines, *, on_update, warnings)` com `.request/.warnings/.snapshot`, `Session.start`, `strip_outer_quotes` no STRICT (idempotente em `shape_query`), `parse_google_dom` compartilhado entre Google e Lens, `LensEngine` com redirecionamentos manuais validados por salto, `BrowserManager.search()`/`BrowserSession` (contexto por busca; motores usam `search()` e fecham no `with`), `_as_image_path` único para `looks_like_image`/`detect_query`, `merge_results` (scores/floats), `EngineState` e rótulos usados em CLI/TUI.
 - **Ferramentas (uv + basedpyright):** ambiente, dependências e comandos unificados em `uv` (`uv sync` cria `.venv/` e `uv.lock`; `uv run pytest|basedpyright|busc|playwright|python`; deps de desenvolvimento em `[dependency-groups] dev` com `basedpyright>=1.20`; `uv.lock` versionado, não ignorado). `[tool.basedpyright]` com `typeCheckingMode = "standard"` e `include = ["src"]` (vira `["src", "tools"]` na Task 8; testes ficam fora por usarem fakes duck-typed); toda task termina com `uv run basedpyright` sem erros. Para `src` não ter imports quebrados antes de o módulo existir: `src/busc/__main__.py` foi movido da Task 1 para a Task 12 (junto com `cli.py`), `EngineContext.browser` nasce como `Any` na Task 4 e vira `BrowserManager` via `TYPE_CHECKING` na Task 8, e `busc/tui/__init__.py` nasce como stub com `NotImplementedError` na Task 12 até a Task 13 trocar pelo import real.
+- **Python 3.15:** alvo fixado em `.python-version` (`3.15`) e `requires-python = ">=3.15"`; a máquina já tem Python 3.15, então o primeiro `uv sync` (Task 1, Step 4) deve criar a `.venv` com ele sem baixar interpretador e é onde se confirma que `textual`, `playwright`, `httpx`, `rapidfuzz`, `basedpyright` etc. instalam e passam em 3.15; se não houver build para 3.15, parar e reportar antes de seguir.
 - **Pendências conhecidas (aceitas):** seletores de Google/Lens e o upload cookie-less do Lens só são comprovados no teste live; DDG não é verificável nesta rede; `uv` e `basedpyright` ainda não foram executados nesta máquina (nenhum código existe).
 
